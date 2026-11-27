@@ -4,7 +4,6 @@ from pydantic import BaseModel
 app = FastAPI()
 
 
-# Lo que tiene que traer un estudiante
 class Estudiante(BaseModel):
     nombre: str
     apellido: str
@@ -12,12 +11,11 @@ class Estudiante(BaseModel):
     edad: int
 
 
-# Los datos se guardan en memoria (si se apaga el servidor, se pierden)
 estudiantes = [
     {"id": 1, "nombre": "Juan", "apellido": "Perez", "curso": "6to 5ta", "edad": 18},
     {"id": 2, "nombre": "Lucia", "apellido": "Gomez", "curso": "6to 5ta", "edad": 17},
 ]
-ultimo_id = 2   # para darle un id nuevo a cada estudiante
+ultimo_id = 2
 
 
 def buscar(id):
@@ -32,19 +30,16 @@ def validar(datos):
         raise HTTPException(status_code=400, detail="Datos incompletos o incorrectos")
 
 
-# GET: todos los estudiantes
 @app.get("/api/estudiantes")
 def listar():
     return estudiantes
 
 
-# GET: un estudiante por id
 @app.get("/api/estudiantes/{id}")
 def obtener(id: int):
     return buscar(id)
 
 
-# POST: registrar un estudiante
 @app.post("/api/estudiantes", status_code=201)
 def registrar(datos: Estudiante):
     global ultimo_id
@@ -55,7 +50,6 @@ def registrar(datos: Estudiante):
     return {"mensaje": "Estudiante registrado", "estudiante": nuevo}
 
 
-# PUT: modificar todos los datos
 @app.put("/api/estudiantes/{id}")
 def modificar(id: int, datos: Estudiante):
     estudiante = buscar(id)
@@ -64,7 +58,6 @@ def modificar(id: int, datos: Estudiante):
     return {"mensaje": "Estudiante actualizado", "estudiante": estudiante}
 
 
-# PATCH: modificar solo algunos datos
 @app.patch("/api/estudiantes/{id}")
 def modificar_parcial(id: int, datos: dict):
     estudiante = buscar(id)
@@ -80,7 +73,6 @@ def modificar_parcial(id: int, datos: dict):
     return {"mensaje": "Dato actualizado", "estudiante": estudiante}
 
 
-# DELETE: eliminar un estudiante
 @app.delete("/api/estudiantes/{id}")
 def eliminar(id: int):
     estudiante = buscar(id)
